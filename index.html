@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maja Chess</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#161512">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.css">
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg: #161512;
+            --bg2: #1e1d1b;
+            --bg3: #272522;
+            --bg4: #312e2b;
+            --border: #3d3a36;
+            --text: #e8e6e3;
+            --text2: #a0998e;
+            --text3: #6b6560;
+            --green: #81b64c;
+            --green2: #5d9631;
+            --blue: #4d94c0;
+            --red: #c05d5d;
+            --orange: #c0894d;
+            --yellow: #c0b44d;
+            --board-l: #eeeed2;
+            --board-d: #769656;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ====== HEADER ====== */
+        .header {
+            background: var(--bg2);
+            border-bottom: 1px solid var(--border);
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 50px;
+            flex-shrink: 0;
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #81b64c, #5d9631);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.5px;
+        }
+
+        /* Mode tabs in header */
+        .mode-tabs {
+            display: flex;
+            gap: 2px;
+            background: var(--bg3);
+            padding: 4px;
+            border-radius: 8px;
+        }
+
+        .mode-tab {
+            padding: 6px 16px;
+            border-radius: 6px;
+            border: none;
+            background: transparent;
+            color: var(--text2);
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .mode-tab:hover {
+            color: var(--text);
+        }
+
+        .mode-tab.active {
+            background: var(--bg4);
+            color: var(--text);
+        }
+
+        /* ====== MAIN LAYOUT ====== */
+        .main {
+            display: flex;
+            gap: 10px;
+            padding: 12px 16px;
+            flex: 1;
+            align-items: flex-start;
+            justify-content: center;
+        }
+
+        /* ====== EVAL BAR ====== */
+        .eval-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 50px;
+            gap: 4px;
+        }
+
+        .eval-score {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--text3);
+            height: 14px;
+            text-align: center;
+        }
+
+        .eval-bar {
+            width: 14px;
+            height: 500px;
+            border-radius: 3px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .eval-black {
+            background: #1a1917;
+            width: 100%;
+            height: 50%;
+            transition: height .6s ease;
+        }
+
+        .eval-white {
+            background: #f5f3f0;
+            width: 100%;
+            flex: 1;
+        }
+
+        /* ====== BOARD AREA ====== */
+        .board-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .player-strip {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 500px;
+            padding: 7px 10px;
+            background: var(--bg3);
+            border-radius: 6px;
+            border: 1px solid var(--border);
+        }
+
+        .avatar {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .avatar.bl {
+            background: #2e2c2a;
+            border: 2px solid #555;
+            color: #ccc;
+        }
+
+        .avatar.wh {
+            background: #c8c0b4;
+            border: 2px solid #999;
+            color: #222;
+        }
+
+        .p-name {
+            font-size: 14px;
+            font-weight: 600;
+            flex: 1;
+        }
+
+        .p-rating {
+            font-size: 11px;
+            color: var(--text2);
+        }
+
+        .p-turn {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+
+        .p-turn.active {
+            background: rgba(129, 182, 76, .15);
+            color: var(--green);
+        }
+
+        .p-turn.wait {
+            color: var(--text3);
+        }
+
+        #board {
+            width: 500px;
+        }
+
+        /* board square classes */
+        .white-1e1d7 {
+            background-color: var(--board-l) !important;
+        }
+
+        .black-3c85d {
+            background-color: var(--board-d) !important;
+        }
+
+        .hl-last {
+            background-color: rgba(255, 255, 100, .4) !important;
+            box-shadow: inset 0 0 0 3px rgba(220, 200, 0, .8);
+        }
+
+        .hl-suggest {
+            background-color: rgba(129, 182, 76, .5) !important;
+            box-shadow: inset 0 0 0 3px #81b64c;
+        }
+
+        .hl-analysis {
+            background-color: rgba(77, 148, 192, .4) !important;
+            box-shadow: inset 0 0 0 3px var(--blue);
+        }
+
+        .status-bar {
+            text-align: center;
+            font-size: 12px;
+            color: var(--text2);
+            padding: 4px;
+            font-weight: 500;
+        }
+
+        /* ====== SIDE PANEL ====== */
+        .side-panel {
+            width: 290px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .card {
+            background: var(--bg3);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .card-section {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .card-section:last-child {
+            border-bottom: none;
+        }
+
+        .sec-label {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: .8px;
+            text-transform: uppercase;
+            color: var(--text3);
+            margin-bottom: 9px;
+        }
+
+        /* Elo row */
+        .elo-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .elo-val {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--green);
+            min-width: 40px;
+        }
+
+        input[type=range] {
+            width: 100%;
+            accent-color: var(--green);
+            cursor: pointer;
+        }
+
+        .elo-hint {
+            font-size: 10px;
+            color: var(--text3);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* Bot mode */
+        .bot-select-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .side-btn {
+            flex: 1;
+            padding: 8px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: var(--bg2);
+            color: var(--text2);
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all .15s;
+            text-align: center;
+        }
+
+        .side-btn:hover {
+            background: var(--bg4);
+            color: var(--text);
+        }
+
+        .side-btn.sel-w {
+            background: rgba(200, 192, 180, .15);
+            color: #d8cfbf;
+            border-color: #888;
+        }
+
+        .side-btn.sel-b {
+            background: rgba(40, 38, 36, .8);
+            color: #ccc;
+            border-color: var(--green);
+        }
+
+        .start-bot {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 6px;
+            background: var(--green);
+            color: #fff;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background .15s;
+        }
+
+        .start-bot:hover {
+            background: var(--green2);
+        }
+
+        /* Suggestion */
+        .suggest-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .sug-btn {
+            flex: 1;
+            padding: 8px 6px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all .15s;
+        }
+
+        .sug-btn.w-btn {
+            background: #e8e0d0;
+            color: #1a1a1a;
+            border-color: #bbb;
+        }
+
+        .sug-btn.w-btn:hover {
+            background: #fff;
+        }
+
+        .sug-btn.b-btn {
+            background: var(--bg4);
+            color: var(--text2);
+        }
+
+        .sug-btn.b-btn:hover {
+            background: var(--border);
+            color: var(--text);
+        }
+
+        .sug-box {
+            margin-top: 8px;
+            padding: 10px;
+            background: rgba(129, 182, 76, .07);
+            border: 1px solid rgba(129, 182, 76, .25);
+            border-radius: 6px;
+            display: none;
+        }
+
+        .sug-move {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--green);
+        }
+
+        .sug-detail {
+            font-size: 11px;
+            color: var(--text3);
+            margin-top: 2px;
+        }
+
+        .sug-exp {
+            font-size: 11px;
+            color: var(--text2);
+            margin-top: 6px;
+            line-height: 1.4;
+            font-style: italic;
+        }
+
+        /* Move history */
+        .move-list {
+            max-height: 200px;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: var(--border) transparent;
+        }
+
+        .mv-row {
+            display: flex;
+            align-items: center;
+            padding: 3px 2px;
+            border-radius: 3px;
+            transition: background .1s;
+        }
+
+        .mv-row:hover {
+            background: var(--bg4);
+        }
+
+        .mv-num {
+            color: var(--text3);
+            min-width: 22px;
+            font-size: 11px;
+        }
+
+        .mv-w,
+        .mv-b {
+            flex: 1;
+            font-size: 13px;
+            padding: 1px 3px;
+            border-radius: 3px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+        }
+
+        .mv-w:hover,
+        .mv-b:hover {
+            background: rgba(255, 255, 255, .05);
+        }
+
+        .mv-w.analysed,
+        .mv-b.analysed {
+            cursor: pointer;
+        }
+
+        .mv-badge {
+            font-size: 10px;
+            font-weight: 800;
+            padding: 1px 5px;
+            border-radius: 3px;
+            flex-shrink: 0;
+        }
+
+        /* Classification colours */
+        .c-best {
+            color: #c0be4d;
+        }
+
+        .c-excellent {
+            color: #81b64c;
+        }
+
+        .c-good {
+            color: #81b64c;
+        }
+
+        .c-inaccuracy {
+            color: #c0894d;
+        }
+
+        .c-mistake {
+            color: #c07040;
+        }
+
+        .c-blunder {
+            color: #c05d5d;
+        }
+
+        /* Game summary */
+        .game-summary-panel {
+            margin-top: 8px;
+            padding: 10px;
+            background: rgba(77, 148, 192, .08);
+            border: 1px solid rgba(77, 148, 192, .25);
+            border-radius: 6px;
+        }
+
+        .game-summary-panel h4 {
+            font-size: 12px;
+            color: var(--blue);
+            margin-bottom: 6px;
+            font-weight: 700;
+        }
+
+        /* Analysis panel */
+        .analysis-panel {
+            display: none;
+        }
+
+        .analysis-btn {
+            width: 100%;
+            padding: 9px;
+            border: none;
+            border-radius: 6px;
+            background: var(--blue);
+            color: #fff;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background .15s;
+        }
+
+        .analysis-btn:hover {
+            background: #3d7da8;
+        }
+
+        .analysis-btn:disabled {
+            background: var(--bg4);
+            color: var(--text3);
+            cursor: default;
+        }
+
+        /* Eval graph */
+        #evalGraph {
+            width: 100%;
+            height: 70px;
+            background: var(--bg2);
+            border-radius: 4px;
+            border: 1px solid var(--border);
+            display: block;
+            margin-top: 4px;
+        }
+
+        /* Control buttons */
+        .ctrl-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 6px;
+        }
+
+        .ctrl-btn {
+            padding: 7px 4px;
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            background: var(--bg2);
+            color: var(--text2);
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .15s;
+        }
+
+        .ctrl-btn:hover {
+            background: var(--bg4);
+            color: var(--text);
+        }
+
+        .ctrl-btn.danger {
+            color: var(--red);
+        }
+
+        .ctrl-btn.danger:hover {
+            background: rgba(192, 93, 93, .1);
+            border-color: var(--red);
+        }
+
+        .ctrl-btn.primary {
+            background: rgba(129, 182, 76, .1);
+            color: var(--green);
+            border-color: rgba(129, 182, 76, .35);
+        }
+
+        .ctrl-btn.primary:hover {
+            background: rgba(129, 182, 76, .2);
+        }
+
+        /* Engine thought */
+        .thought {
+            font-size: 12px;
+            color: var(--text2);
+            line-height: 1.5;
+            font-style: italic;
+            min-height: 36px;
+        }
+
+        /* Game over overlay on board */
+        .gameover-bar {
+            display: none;
+            width: 100%;
+            background: rgba(20, 18, 16, .92);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .gameover-bar .result {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--text);
+            margin-bottom: 4px;
+        }
+
+        .gameover-bar .sub {
+            font-size: 12px;
+            color: var(--text2);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        <div class="logo">♟ Maja Chess</div>
+        <div class="mode-tabs">
+            <button class="mode-tab active" id="tabFree">🔍 Free Analysis</button>
+            <button class="mode-tab" id="tabBot">🤖 Play vs Bot</button>
+        </div>
+        <div style="width:120px;"></div>
+    </div>
+
+    <div class="main">
+
+        <!-- Eval bar -->
+        <div class="eval-wrap">
+            <div class="eval-score" id="evalTop">+0.0</div>
+            <div class="eval-bar">
+                <div class="eval-black" id="evalBarBl"></div>
+                <div class="eval-white"></div>
+            </div>
+            <div class="eval-score" id="evalBot"></div>
+        </div>
+
+        <!-- Board area -->
+        <div class="board-wrap">
+            <!-- Black player -->
+            <div class="player-strip" id="blackStrip">
+                <div class="avatar bl">♟</div>
+                <div>
+                    <div class="p-name" id="blackName">Black</div>
+                    <div class="p-rating" id="blackRating">Free Play</div>
+                </div>
+                <div class="p-turn wait" id="blackTurn">—</div>
+            </div>
+
+            <div id="board"></div>
+
+            <!-- White player -->
+            <div class="player-strip" id="whiteStrip">
+                <div class="avatar wh">♙</div>
+                <div>
+                    <div class="p-name" id="whiteName">White</div>
+                    <div class="p-rating" id="whiteRating">Free Play</div>
+                </div>
+                <div class="p-turn active" id="whiteTurn">To Move</div>
+            </div>
+
+            <div class="status-bar" id="status">White to move</div>
+            <div class="gameover-bar" id="gameoverBar">
+                <div class="result" id="gameResult">—</div>
+                <div class="sub" id="gameSub">—</div>
+            </div>
+        </div>
+
+        <!-- Side panel -->
+        <div class="side-panel">
+
+            <!-- FREE MODE PANEL -->
+            <div id="freeModePanel">
+                <div class="card">
+                    <div class="card-section">
+                        <div class="sec-label">Engine Strength</div>
+                        <div class="elo-row">
+                            <span style="font-size:13px; color:var(--text2);">Elo</span>
+                            <span class="elo-val" id="eloDisplay">1200</span>
+                        </div>
+                        <input type="range" id="eloRange" min="100" max="2500" value="1200" step="50">
+                        <div class="elo-hint"><span>Beginner (100)</span><span>GM (2500)</span></div>
+                    </div>
+                    <div class="card-section">
+                        <div class="sec-label">Best Move Suggestion</div>
+                        <div class="suggest-row">
+                            <button class="sug-btn w-btn" id="bestWhiteBtn">♙ For White</button>
+                            <button class="sug-btn b-btn" id="bestBlackBtn">♟ For Black</button>
+                        </div>
+                        <div class="sug-box" id="sugBox">
+                            <div class="sug-move" id="sugMove"></div>
+                            <div class="sug-detail" id="sugDetail"></div>
+                            <div class="sug-exp" id="sugExp"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BOT MODE PANEL -->
+            <div id="botModePanel" style="display:none;">
+                <div class="card">
+                    <div class="card-section">
+                        <div class="sec-label">Bot Strength</div>
+                        <div class="elo-row">
+                            <span style="font-size:13px; color:var(--text2);">Elo</span>
+                            <span class="elo-val" id="botEloDisplay">1200</span>
+                        </div>
+                        <input type="range" id="botEloRange" min="100" max="2500" value="1200" step="50">
+                        <div class="elo-hint"><span>100</span><span>2500</span></div>
+                    </div>
+                    <div class="card-section">
+                        <div class="sec-label">Play As</div>
+                        <div class="bot-select-row">
+                            <button class="side-btn sel-w" id="playWhiteBtn">♙ White</button>
+                            <button class="side-btn" id="playBlackBtn">♟ Black</button>
+                        </div>
+                        <button class="start-bot" id="startBotGame">▶ Start Game</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COMMON: Move History -->
+            <div class="card">
+                <div class="card-section">
+                    <div class="sec-label">Move History</div>
+                    <div class="move-list" id="moveList">
+                        <div style="color:var(--text3); font-size:12px; padding:4px 0;">No moves yet</div>
+                    </div>
+                    <div id="gameSum"></div>
+
+                    <!-- Analysis button -->
+                    <div class="analysis-panel" id="analysisPanel" style="margin-top:8px;">
+                        <button class="analysis-btn" id="analyzeBtn">🔬 Analyse This Game</button>
+                        <canvas id="evalGraph"></canvas>
+                        <div style="font-size:10px; color:var(--text3); margin-top:3px; text-align:center;">Evaluation
+                            over time (White = top)</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Engine thought -->
+            <div class="card">
+                <div class="card-section">
+                    <div class="sec-label">Engine Analysis</div>
+                    <div class="thought" id="thought">Waiting for moves...</div>
+                </div>
+            </div>
+
+            <!-- Controls -->
+            <div class="card">
+                <div class="card-section">
+                    <div class="sec-label">Board Controls</div>
+                    <div class="ctrl-grid">
+                        <button class="ctrl-btn primary" id="resetBtn">↺ New</button>
+                        <button class="ctrl-btn" id="flipBtn">⇅ Flip</button>
+                        <button class="ctrl-btn" id="fenBtn">FEN</button>
+                        <button class="ctrl-btn" id="undoBtn">← Undo</button>
+                        <button class="ctrl-btn" id="redoBtn">Redo →</button>
+                        <button class="ctrl-btn danger" id="clearBtn">✕ Clear</button>
+                    </div>
+                </div>
+            </div>
+
+        </div><!-- /side-panel -->
+    </div><!-- /main -->
+
+    <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+    <script src="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+    <script src="stockfish.js"></script>
+    <script src="engine.js"></script>
+    <script src="app.js"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('service-worker.js');
+            });
+        }
+    </script>
+</body>
+
+</html>

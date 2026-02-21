@@ -1,0 +1,12 @@
+node_modules
+.gemini
+*.log
+src
+server.ts
+test_oracle.ts
+public
+tsconfig.json
+package-lock.json
+*.txt
+brain
+checkpoint_*
